@@ -149,14 +149,16 @@ function createTodoPending({id, task, when,priority, done}){
     				<p class="small text-muted mb-0">${when}</p>
     			</div>
 
-    			<div class="d-flex align-items-center">${priorityBadge}
-    				<i class="bi bi-check-circle-fill text-success fs-4"
+    			<div class="d-flex align-items-center">
+    			${priorityBadge}
+    			</div>
+    			<i class="bi bi-check-circle-fill text-success fs-4"
     				onclick="todoFinished(${id})"
     				style="cursor: pointer;"
                		title="Tandai Selesai">
-    			</div>
     			</i>
     		</i>
+
     		`
 }
 function createTodoDone({ id, task, when,priority, done }) {
@@ -170,12 +172,12 @@ function createTodoDone({ id, task, when,priority, done }) {
             </div>
              <div class="d-flex align-items-center">
                 ${priorityBadge}
+            </div>
             <i class="bi bi-trash3-fill text-danger fs-4" 
                onclick="todoDelete(${id})" 
                style="cursor: pointer;"
                title="Hapus Tugas">
             </i>
-            </div>
         </li>
     `;
 }
