@@ -7,6 +7,7 @@ const whenTodo = document.getElementById("when");
 const todoPending = document.getElementById("todo_pending");
 const todoDone = document.getElementById("todo_done");
 const prioritySelect = document.getElementById("priority-select");
+let selectedDate = null;
 const deleteAll = document.getElementById("delete-all-btn");
 
 const getPriorityBadge = (priority) => {
@@ -16,7 +17,7 @@ const getPriorityBadge = (priority) => {
 	else badgeClass = 'bg-success';
 	return `<span class="badge ${badgeClass}">${priority}</span>`;
 }
-//Date
+//Date profile
 function DateTime() {
 	const now = new Date();
 	const currentHour = now.getHours();
@@ -42,9 +43,6 @@ function DateTime() {
 setInterval(DateTime, 1000);
 document.addEventListener('DOMContentLoaded', DateTime);
 
-
-
-
 function todoFinished(todoId){
 	for (const todoItem of todos) {
 		if (todoItem.id == todoId) {
@@ -68,6 +66,53 @@ function todoDelete(todoId){
 }
 
 
+//date Data slider
+function renderCalendar() {
+    const dateCarousel = document.getElementById('date-carousel');
+    dateCarousel.innerHTML = ''; // empty
+
+    const today = new Date();
+    selectedDate = today.toISOString().slice(0, 10);                        // Set tanggal to default
+
+    for (let i = 0; i < 30; i++) { 
+        const date = new Date();
+        date.setDate(today.getDate() + i);
+
+        const dayName = date.toLocaleDateString('id-ID', { weekday: 'short' });
+        const dayNumber = String(date.getDate()).padStart(2, '0');
+        const fullDate = date.toISOString().slice(0, 10);                       // Format YYYY-MM-DD
+
+        const dateItem = document.createElement('div');
+        dateItem.className = 'date-item text-center p-2 me-2 rounded';
+        // Beri kelas 'active' jika tanggal ini adalah tanggal yang dipilih
+        if (fullDate === selectedDate) {
+            dateItem.classList.add('active');
+        }
+
+        dateItem.style.cursor = 'pointer';
+        dateItem.innerHTML = `
+            <div class="fw-bold">${dayName}</div>
+            <div>${dayNumber}</div>
+        `;
+        dateItem.setAttribute('data-date', fullDate);                               // Simpan tanggal penuh di data-attribute
+
+        // Tambahkan event listener untuk handle klik
+        dateItem.addEventListener('click', (event) => {
+            // Hapus kelas active dari semua item
+            document.querySelectorAll('.date-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // Tambahkan kelas active ke item yang diklik
+            event.currentTarget.classList.add('active');
+
+            selectedDate = event.currentTarget.dataset.date;
+            renderTodo(); // Render ulang daftar tugas sesuai tanggal yang baru dipilih
+        });
+
+        dateCarousel.appendChild(dateItem);
+    }
+}
+
 function deleteAllTodos() {
 	const isConfirmed = confirm("Apa anda yakin menghapus semua tugas?");
 	if (isConfirmed) {
@@ -77,25 +122,32 @@ function deleteAllTodos() {
 	}
 }
 
-function renderTodo(){
-	const todosPending = todos.filter(function (todo){
-		return todo.done == false;
-	})
-	const todosDone = todos.filter(function (todo){
-		return todo.done == true;
-	})
+function renderTodo() {
+    // Filter tugas berdasarkan tanggal yang dipilih (`selectedDate`)
+    let filteredTodos = todos.filter(function(todo) {
+        return todo.when === selectedDate;
+    });
 
+    // memisahkan 'pending' dan 'done'
+    // menggunakan array 'filteredTodos' yang sudah disaring, BUKAN array 'todos' asli.
+    const todosPending = filteredTodos.filter(function (todo) {
+        return todo.done == false;
+    });
+    const todosDone = filteredTodos.filter(function (todo) {
+        return todo.done == true;
+    });
 
-	const listTodoPending = todosPending.map(function (todoList) {
-		return createTodoPending(todoList);
-	});
-	todoPending.innerHTML = listTodoPending.join("");
+    const listTodoPending = todosPending.map(function (todoList) {
+        return createTodoPending(todoList);
+    });
+    todoPending.innerHTML = listTodoPending.join("");
 
-	const listTodoDone = todosDone.map(function (todoList) {
-		return createTodoDone(todoList);
-	});
-	todoDone.innerHTML = listTodoDone.join("");
+    const listTodoDone = todosDone.map(function (todoList) {
+        return createTodoDone(todoList);
+    });
+    todoDone.innerHTML = listTodoDone.join("");
 }
+
 
 formTodo.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -110,7 +162,6 @@ formTodo.addEventListener("submit", function (event) {
         done: false,
     });
 
-    // lokal storage
     const todoParsed = JSON.stringify(todos);
     localStorage.setItem("todo_data", todoParsed);
 
@@ -135,6 +186,7 @@ document.addEventListener("DOMContentLoaded",
 			}
 
 		}
+		renderCalendar();
 		renderTodo();
 	}
 	)
